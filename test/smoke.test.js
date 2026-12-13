@@ -45,12 +45,15 @@ describe('package exports', () => {
   }
 
   it('every export target is included in the published tarball', () => {
-    const [{ files }] = JSON.parse(
+    const report = JSON.parse(
       execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
         cwd: root,
         encoding: 'utf8',
       }),
     );
+    // npm prints an array, but run from an npm script (e.g. `npm test`) newer
+    // versions print an object keyed by package name instead.
+    const [{ files }] = Array.isArray(report) ? report : Object.values(report);
     const packed = new Set(files.map((file) => `./${file.path}`));
     const missing = Object.values(pkg.exports)
       .flatMap(targets)
